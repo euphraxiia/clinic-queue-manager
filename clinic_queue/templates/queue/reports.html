@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Reports - {{ clinic.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="dashboard">
+        <div class="dashboard-header">
+            <h1>Reports</h1>
+            <p>{{ clinic.name }} - Historical performance data</p>
+        </div>
+
+        {% if stats %}
+            <div class="table-wrapper">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Service</th>
+                            <th>Patients</th>
+                            <th>Completed</th>
+                            <th>Cancelled</th>
+                            <th>No Shows</th>
+                            <th>Avg Wait</th>
+                            <th>Avg Service</th>
+                            <th>Peak Hour</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stat in stats %}
+                            <tr>
+                                <td>{{ stat.date|date:"d M Y" }}</td>
+                                <td>{{ stat.service_type|default:"All" }}</td>
+                                <td><strong>{{ stat.total_patients }}</strong></td>
+                                <td>{{ stat.patients_completed }}</td>
+                                <td>{{ stat.patients_cancelled }}</td>
+                                <td>{{ stat.patients_no_show }}</td>
+                                <td>{{ stat.avg_wait_time }} min</td>
+                                <td>{{ stat.avg_service_time }} min</td>
+                                <td>{{ stat.peak_hour|default:"-" }}{% if stat.peak_hour != None %}:00{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-icon">--</span>
+                <p>No report data available yet</p>
+                <a href="{% url 'queue:admin_dashboard' %}" class="btn btn-primary">Back to Dashboard</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

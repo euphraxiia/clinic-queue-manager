@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Check In - {{ clinic.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-page">
+        <h1>Patient Check-In</h1>
+        <p>{{ clinic.name }} - Fill in your details to join the queue</p>
+
+        <form method="post" class="form">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="id_patient_name">Full Name</label>
+                <input type="text" name="patient_name" id="id_patient_name"
+                       class="form-control" placeholder="Enter your full name"
+                       value="{{ form.patient_name.value|default:'' }}" required>
+                {% if form.patient_name.errors %}
+                    <span class="form-error">{{ form.patient_name.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_patient_phone">Phone Number</label>
+                <input type="tel" name="patient_phone" id="id_patient_phone"
+                       class="form-control" placeholder="e.g. 0712345678"
+                       value="{{ form.patient_phone.value|default:'' }}" required>
+                {% if form.patient_phone.errors %}
+                    <span class="form-error">{{ form.patient_phone.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_patient_id_number">ID Number</label>
+                <input type="text" name="patient_id_number" id="id_patient_id_number"
+                       class="form-control" placeholder="13-digit SA ID number"
+                       value="{{ form.patient_id_number.value|default:'' }}" required>
+                {% if form.patient_id_number.errors %}
+                    <span class="form-error">{{ form.patient_id_number.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_service_type">Service Type</label>
+                <select name="service_type" id="id_service_type" class="form-select form-control" required>
+                    {% for value, label in form.service_type.field.choices %}
+                        <option value="{{ value }}" {% if form.service_type.value == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+                {% if form.service_type.errors %}
+                    <span class="form-error">{{ form.service_type.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_reason_for_visit">Reason for Visit <span class="text-muted">(optional)</span></label>
+                <textarea name="reason_for_visit" id="id_reason_for_visit"
+                          class="form-control" rows="3"
+                          placeholder="Briefly describe your reason for visiting">{{ form.reason_for_visit.value|default:'' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <div class="form-check">
+                    <input type="checkbox" name="is_priority" id="id_is_priority"
+                           class="form-check-input"
+                           {% if form.is_priority.value %}checked{% endif %}>
+                    <label for="id_is_priority">Priority patient (elderly, disabled, pregnant)</label>
+                </div>
+            </div>
+
+            <input type="hidden" name="clinic" value="{{ clinic.pk }}">
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block">
+                Join the Queue
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

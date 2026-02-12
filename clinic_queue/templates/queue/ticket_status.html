@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static queue_extras %}
+
+{% block title %}Check Ticket Status{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-page">
+        <h1>Check Ticket Status</h1>
+        <p>Enter your ticket number to see your current position in the queue</p>
+
+        <form method="post" class="form">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="id_ticket_number">Ticket Number</label>
+                <input type="text" name="ticket_number" id="id_ticket_number"
+                       class="form-control" placeholder="e.g. GEN-001"
+                       value="{{ form.ticket_number.value|default:'' }}" required>
+                {% if form.ticket_number.errors %}
+                    <span class="form-error">{{ form.ticket_number.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block">
+                Look Up Ticket
+            </button>
+        </form>
+
+        {% if ticket %}
+            <div class="ticket-card" style="margin-top: var(--sp-8);">
+                <div class="ticket-header">
+                    <span class="ticket-number">{{ ticket.ticket_number }}</span>
+                    <span class="badge badge-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+                </div>
+
+                {% if ticket.status == "called" %}
+                    <div class="ticket-alert alert-called">
+                        You have been called! Please proceed to <strong>{{ ticket.room|default:"the front desk" }}</strong>
+                    </div>
+                {% endif %}
+
+                <div class="ticket-details">
+                    <div class="ticket-detail-row">
+                        <span class="label">Service</span>
+                        <span>{{ ticket.service_type }}</span>
+                    </div>
+                    <div class="ticket-detail-row">
+                        <span class="label">Patient</span>
+                        <span>{{ ticket.patient_name }}</span>
+                    </div>
+                    {% if ticket.status == "waiting" %}
+                        <div class="ticket-detail-row">
+                            <span class="label">Position</span>
+                            <span class="position-number">{{ ticket.position_in_queue|ordinal }}</span>
+                        </div>
+                        <div class="ticket-detail-row">
+                            <span class="label">Est Wait</span>
+                            <span>{{ ticket.estimated_wait_minutes|wait_display }}</span>
+                        </div>
+                    {% endif %}
+                    <div class="ticket-detail-row">
+                        <span class="label">Checked In</span>
+                        <span>{{ ticket.issue_time|time:"H:i" }}</span>
+                    </div>
+                </div>
+
+                <div class="ticket-actions" style="padding: 0 var(--sp-8) var(--sp-8);">
+                    <a href="{% url 'queue:ticket_display' ticket.uuid %}" class="btn btn-primary btn-sm">View Full Ticket</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

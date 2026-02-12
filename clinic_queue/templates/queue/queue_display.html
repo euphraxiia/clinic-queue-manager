@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Queue Board - {{ clinic.name }}{% endblock %}
+{% block body_class %}queue-board-page{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="queue-board">
+        <div class="board-header">
+            <h1>{{ clinic.name }}</h1>
+            <span class="board-time" id="board-clock"></span>
+        </div>
+
+        <div class="board-grid">
+            {% for queue in queues %}
+                <div class="board-column" data-service="{{ queue.service_type.code }}">
+                    <div class="board-service-header">
+                        <h2>{{ queue.service_type.name }}</h2>
+                        <span class="board-code">{{ queue.service_type.code }}</span>
+                    </div>
+
+                    <div class="board-now-serving">
+                        <span class="board-label">Now Serving</span>
+                        {% if queue.currently_serving %}
+                            <span class="board-ticket-big">{{ queue.currently_serving }}</span>
+                        {% else %}
+                            <span class="board-ticket-big board-empty">---</span>
+                        {% endif %}
+                        <span class="board-waiting-count">{{ queue.waiting_count }} waiting</span>
+                    </div>
+
+                    <div class="board-waiting">
+                        {% if queue.waiting_tickets %}
+                            <span class="board-label">Up Next</span>
+                            <ul class="board-upcoming">
+                                {% for wt in queue.waiting_tickets|slice:":5" %}
+                                    <li>
+                                        <span class="board-upcoming-number">{{ wt.ticket_number }}</span>
+                                        <span class="board-upcoming-wait">{{ wt.patient_name|truncatechars:15 }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="board-empty-message">No patients waiting</p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-state" style="grid-column: 1/-1; color: rgba(255,255,255,0.4);">
+                    <span class="empty-icon">--</span>
+                    <p>No active queues at this time</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% if refresh_seconds %}
+    <meta http-equiv="refresh" content="{{ refresh_seconds }}">
+{% endif %}
+{% endblock %}

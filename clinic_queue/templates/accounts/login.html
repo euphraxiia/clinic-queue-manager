@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Staff Login{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-page">
+        <h1>Staff Login</h1>
+        <p>Sign in to access the staff dashboard</p>
+
+        <form method="post" class="form">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="id_username">Username</label>
+                <input type="text" name="username" id="id_username"
+                       class="form-control" placeholder="Enter your username"
+                       autofocus required>
+                {% if form.username.errors %}
+                    <span class="form-error">{{ form.username.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_password">Password</label>
+                <input type="password" name="password" id="id_password"
+                       class="form-control" placeholder="Enter your password"
+                       required>
+                {% if form.password.errors %}
+                    <span class="form-error">{{ form.password.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            {% if form.non_field_errors %}
+                {% for error in form.non_field_errors %}
+                    <div class="alert alert-danger" style="margin-bottom: var(--sp-4);">
+                        <span>{{ error }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block">
+                Sign In
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

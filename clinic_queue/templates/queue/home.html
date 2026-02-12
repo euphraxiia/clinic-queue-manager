@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Clinic Queue Manager - Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Skip the Wait,<br>Not the Care</h1>
+    <p class="hero-subtitle">
+        Digital queue management for South African public health clinics -
+        check in, track your place, and get notified when it is your turn
+    </p>
+    <div class="hero-actions">
+        {% if clinics %}
+            <a href="{% url 'queue:patient_checkin' %}" class="btn btn-hero-primary btn-lg">
+                Check In Now
+            </a>
+        {% endif %}
+        <a href="{% url 'queue:ticket_status' %}" class="btn btn-hero-secondary btn-lg">
+            Track My Ticket
+        </a>
+        {% if clinics %}
+            <a href="{% url 'queue:queue_display' %}" class="btn btn-hero-outline btn-lg">
+                View Queue Board
+            </a>
+        {% endif %}
+    </div>
+</section>
+
+<div class="container">
+    <section class="section">
+        <h2>Available Clinics</h2>
+        {% if clinics %}
+            <div class="card-grid">
+                {% for clinic in clinics %}
+                    <div class="card reveal">
+                        <h3>{{ clinic.name }}</h3>
+                        <div class="clinic-detail">
+                            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <span>{{ clinic.address }}, {{ clinic.get_province_display }}</span>
+                        </div>
+                        <div class="clinic-detail">
+                            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <span>{{ clinic.operating_hours_start|time:"H:i" }} - {{ clinic.operating_hours_end|time:"H:i" }}</span>
+                        </div>
+                        <div class="clinic-detail">
+                            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            <span>{{ clinic.phone_number }}</span>
+                        </div>
+                        <div style="margin-top: var(--sp-5); display: flex; gap: var(--sp-3);">
+                            <a href="{% url 'queue:patient_checkin' %}" class="btn btn-primary btn-sm">Check In</a>
+                            <a href="{% url 'queue:queue_display' %}" class="btn btn-secondary btn-sm">View Queue</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-icon">--</span>
+                <p>No clinics are currently available</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="section">
+        <h2>How It Works</h2>
+        <div class="steps">
+            <div class="step reveal">
+                <div class="step-number">1</div>
+                <h3>Check In</h3>
+                <p>Enter your details and select the service you need - no paperwork required</p>
+            </div>
+            <div class="step reveal">
+                <div class="step-number">2</div>
+                <h3>Get Your Ticket</h3>
+                <p>Receive a unique ticket number that tracks your place in the queue</p>
+            </div>
+            <div class="step reveal">
+                <div class="step-number">3</div>
+                <h3>Wait Comfortably</h3>
+                <p>Track your position in real-time - know exactly when it is almost your turn</p>
+            </div>
+            <div class="step reveal">
+                <div class="step-number">4</div>
+                <h3>Get Served</h3>
+                <p>When called, head to the assigned room - fast, fair, and organised</p>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

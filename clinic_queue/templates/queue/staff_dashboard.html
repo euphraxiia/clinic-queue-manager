@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% load static queue_extras %}
+
+{% block title %}Staff Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="dashboard">
+        <div class="dashboard-header">
+            <h1>Staff Dashboard</h1>
+            <p>Welcome back, {{ user.get_full_name|default:user.username }} - {{ clinic.name }}</p>
+        </div>
+
+        <form method="get" class="form-inline" style="margin-bottom: var(--sp-8);">
+            <select name="service_type" class="form-select form-control">
+                <option value="">All Services</option>
+                {% for svc in service_types %}
+                    <option value="{{ svc.code }}" {% if request.GET.service_type == svc.code %}selected{% endif %}>
+                        {{ svc.name }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </form>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <span class="stat-number">{{ daily_summary.total_checked_in }}</span>
+                <span class="stat-label">Checked In</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ daily_summary.completed }}</span>
+                <span class="stat-label">Completed</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ daily_summary.still_waiting }}</span>
+                <span class="stat-label">Waiting</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ daily_summary.avg_wait_time }}</span>
+                <span class="stat-label">Avg Wait (min)</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3>Queue Management</h3>
+            </div>
+
+            <div class="queue-management">
+                {% if queue_info.currently_serving %}
+                    <div class="current-patient">
+                        <h4>Currently Serving</h4>
+                        <div class="patient-card">
+                            <span class="patient-ticket">{{ queue_info.currently_serving.ticket_number }}</span>
+                            <span class="patient-name">{{ queue_info.currently_serving.patient_name }}</span>
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="complete">
+                                <input type="hidden" name="ticket_id" value="{{ queue_info.currently_serving.id }}">
+                                <button type="submit" class="btn btn-success btn-sm">Complete</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if queue_info.called %}
+                    <div class="called-patient">
+                        <h4>Called - Waiting to Arrive</h4>
+                        <div class="patient-card">
+                            <span class="patient-ticket">{{ queue_info.called.ticket_number }}</span>
+                            <span class="patient-name">{{ queue_info.called.patient_name }}</span>
+                            <div style="display:flex; gap:var(--sp-2);">
+                                <form method="post" style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="start_serving">
+                                    <input type="hidden" name="ticket_id" value="{{ queue_info.called.id }}">
+                                    <button type="submit" class="btn btn-primary btn-sm">Start</button>
+                                </form>
+                                <form method="post" style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="no_show">
+                                    <input type="hidden" name="ticket_id" value="{{ queue_info.called.id }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">No Show</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if not queue_info.called and not queue_info.currently_serving %}
+                    <form method="post" style="margin: var(--sp-6) 0;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="call_next">
+                        <button type="submit" class="btn btn-primary btn-lg btn-block">
+                            Call Next Patient
+                        </button>
+                    </form>
+                {% elif not queue_info.called %}
+                    <form method="post" style="margin: var(--sp-4) 0;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="call_next">
+                        <button type="submit" class="btn btn-outline btn-block">
+                            Call Next Patient
+                        </button>
+                    </form>
+                {% endif %}
+
+                {% if queue_info.waiting_tickets %}
+                    <div class="upcoming-list">
+                        <h4>Upcoming Patients</h4>
+                        <div class="table-wrapper">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Ticket</th>
+                                        <th>Name</th>
+                                        <th>Service</th>
+                                        <th>Wait</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for t in queue_info.waiting_tickets %}
+                                        <tr>
+                                            <td><strong>{{ t.ticket_number }}</strong></td>
+                                            <td>{{ t.patient_name }}</td>
+                                            <td>{{ t.service_type }}</td>
+                                            <td>{{ t.estimated_wait_minutes|wait_display }}</td>
+                                            <td>
+                                                <form method="post" style="display:inline;">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="cancel">
+                                                    <input type="hidden" name="ticket_id" value="{{ t.id }}">
+                                                    <button type="submit" class="btn btn-danger btn-xs">Cancel</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="empty-state" style="padding: var(--sp-8);">
+                        <span class="empty-icon">--</span>
+                        <p>No patients waiting - great job!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
